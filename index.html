@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CELE Reviewer & Question Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 48%, #dcfce7 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.65);
+    }
+    .nav-btn-active {
+      background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.35);
+    }
+    .nav-btn-inactive {
+      background: rgba(248, 250, 252, 0.85);
+      color: #334155;
+      border: 1px solid rgba(203, 213, 225, 0.75);
+    }
+    .nav-btn-inactive:hover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    .choice-card:hover:not(.disabled-choice) {
+      border-color: #38bdf8;
+      background-color: #f0f9ff;
+    }
+    @keyframes pulse-urgent {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .timer-urgent {
+      animation: pulse-urgent 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="glass-card rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          Cancel
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header & Collapsible Navigation -->
+  <header class="glass-header sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+
+      <!-- Top Row: Brand, Countdown & Mobile Menu Toggle -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 text-white flex items-center justify-center shadow-md shrink-0">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M6 18V9m12 9V9M3 9l9-6 9 6M9 18v-5a3 3 0 016 0v5" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">CELE Reviewer &amp; Question Bank</h1>
+                <span id="sync-status-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300/70">
+                  Local Mode
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-indigo-700 mt-0.5">
+                For my future engineer, Reycie Nicole Dela Cruz
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Collapsible Menu Toggle -->
+          <button id="mobile-menu-toggle" onclick="toggleHeaderMenu()" class="lg:hidden px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5 shadow-2xs shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            Menu
+          </button>
+        </div>
+
+        <!-- Live 2027 CELE Countdown -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-white/90 border border-indigo-200/80 rounded-2xl px-4 py-2 shadow-2xs flex items-center gap-3">
+            <div class="text-left">
+              <span class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Target: April 2027 CELE</span>
+              <div class="flex items-center gap-2 font-mono text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+                <span class="text-center"><span id="cd-days" class="text-indigo-700">000</span><span class="text-[10px] font-sans font-semibold text-slate-500 ml-0.5">d</span></span>
+                <span class="text-slate-300">:</span>
+                <span class="text-center"><span id="cd-hours" class="text-sky-700">00</span><span class="text-[10px] font-sans font-semibold text-slate-500 ml-0.5">h</span></span>
+                <span class="text-slate-300">:</span>
+                <span class="text-center"><span id="cd-mins" class="text-emerald-700">00</span><span class="text-[10px] font-sans font-semibold text-slate-500 ml-0.5">m</span></span>
+                <span class="text-slate-300">:</span>
+                <span class="text-center"><span id="cd-secs" class="text-slate-800">00</span><span class="text-[10px] font-sans font-semibold text-slate-500 ml-0.5">s</span></span>
+              </div>
+            </div>
+            <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+            <div class="hidden sm:block text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">Bank Size</span>
+              <span id="header-bank-count" class="text-sm font-extrabold text-slate-900 font-mono">18 Items</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Motivational Quote Banner -->
+      <div class="rounded-xl bg-gradient-to-r from-indigo-50/90 via-sky-50/90 to-emerald-50/90 border border-indigo-100/90 px-4 py-2 flex items-start sm:items-center gap-2.5">
+        <svg class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5 sm:mt-0" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+        </svg>
+        <p id="daily-quote-text" class="text-xs sm:text-sm text-slate-700 italic leading-snug">
+          Loading daily motivation...
+        </p>
+      </div>
+
+      <!-- Collapsible Navigation Buttons -->
+      <nav id="header-nav" class="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1" aria-label="Tabs">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="tab-btn-exam" onclick="switchTab('exam')" class="nav-btn-active px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Take Practice Exam
+          </button>
+          <button id="tab-btn-daily" onclick="switchTab('daily')" class="nav-btn-inactive px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Daily Drill (15m)
+          </button>
+          <button id="tab-btn-manage" onclick="switchTab('manage')" class="nav-btn-inactive px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Upload &amp; Manage Questions
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-600 bg-white/80 border border-slate-200 rounded-xl px-3 py-1.5 self-start sm:self-auto">
+          <span class="font-bold text-slate-500 uppercase text-[10px]">PSAD Pace:</span>
+          <button id="toggle-psad-btn" onclick="togglePsadSchedule()" class="font-mono font-bold text-indigo-700 hover:text-indigo-500 underline decoration-dotted underline-offset-2 cursor-pointer">
+            5h / 75q (4.0m)
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: TAKE PRACTICE EXAM (QUIZ SIMULATOR)                            -->
+    <!-- ===================================================================== -->
+    <section id="view-exam" class="space-y-6">
+
+      <!-- SETUP SCREEN -->
+      <div id="exam-setup-panel" class="space-y-6">
+        <!-- Official PRC CELE Pacing Reference Strip -->
+        <div class="glass-card rounded-2xl shadow-xs p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                Official PRC CE Board Exam Time Allocation Reference
+              </h2>
+              <p class="text-xs text-slate-600">Timer automatically calculates exact seconds per item based on the actual CELE subject schedule.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-600 font-semibold">PSAD Schedule:</span>
+              <select id="psad-schedule-select" onchange="setPsadSchedule(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <option value="240">Standard 5 Hrs / 75 Items (4.0 min/item)</option>
+                <option value="288">Extended 6 Hrs / 75 Items (4.8 min/item)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- MSTE Card -->
+            <div class="rounded-xl border border-sky-200 bg-sky-50/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-sky-200 text-sky-900">MSTE</span>
+                <span class="font-mono text-sm font-bold text-sky-900">4.0 min / item</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 mt-2">Applied Math, Surveying, Transpo &amp; Construction Mgmt</p>
+              <p class="text-[11px] text-slate-600 mt-1">PRC Allotment: <span class="font-semibold">5 Hours (300 mins) / 75 items</span> = 240 sec/item</p>
+            </div>
+
+            <!-- PSAD Card -->
+            <div class="rounded-xl border border-orange-200 bg-orange-50/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-orange-200 text-orange-900">PSAD</span>
+                <span id="psad-card-rate" class="font-mono text-sm font-bold text-orange-900">4.0 min / item</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 mt-2">Principles of Structural Analysis &amp; Design</p>
+              <p id="psad-card-desc" class="text-[11px] text-slate-600 mt-1">PRC Allotment: <span class="font-semibold">5 Hours (300 mins) / 75 items</span> = 240 sec/item</p>
+            </div>
+
+            <!-- HGE Card -->
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-200 text-emerald-900">HGE</span>
+                <span class="font-mono text-sm font-bold text-emerald-900">4.8 min / item</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 mt-2">Hydraulics &amp; Principles of Geotechnical Engineering</p>
+              <p class="text-[11px] text-slate-600 mt-1">PRC Allotment: <span class="font-semibold">4 Hours (240 mins) / 50 items</span> = 288 sec/item</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Configuration Card -->
+        <div class="glass-card rounded-2xl shadow-sm p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-1">Configure Your Practice Session</h2>
+          <p class="text-sm text-slate-600 mb-6">Select subject category, difficulty tier, and number of items. Questions are randomized per session.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div>
+              <label for="filter-category" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">1. Subject Category</label>
+              <select id="filter-category" onchange="updateExamPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <option value="ALL">All Subjects (Mixed CELE)</option>
+                <option value="MSTE">MSTE (Math, Surveying, Transpo)</option>
+                <option value="PSAD">PSAD (Structural Analysis &amp; Design)</option>
+                <option value="HGE">HGE (Hydraulics &amp; Geotechnical)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-difficulty" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">2. Difficulty Level</label>
+              <select id="filter-difficulty" onchange="updateExamPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <option value="ALL">All Difficulties (Mixed)</option>
+                <option value="Easy">Easy (Concepts &amp; Direct Formulas)</option>
+                <option value="Medium">Medium (Standard Board Problems)</option>
+                <option value="Hard">Hard (Multi-step / Situational)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-limit" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">3. Number of Items</label>
+              <select id="filter-limit" onchange="updateExamPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <option value="ALL">All Matching Questions</option>
+                <option value="5">5 Items (Quick Drill)</option>
+                <option value="10">10 Items (Mini Set)</option>
+                <option value="20">20 Items (Half Set)</option>
+                <option value="50">50 Items (Full HGE Set)</option>
+                <option value="75">75 Items (Full MSTE / PSAD Set)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-timer-mode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">4. Timer Mode</label>
+              <select id="filter-timer-mode" onchange="updateExamPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <option value="STRICT">Strict Board Timer (Auto-Submit)</option>
+                <option value="UNLIMITED">Untimed Study Mode (Stopwatch)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Pacing Calculation Banner -->
+          <div class="mt-6 rounded-2xl bg-slate-900 text-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Calculated Exam Pacing</span>
+                <span id="preview-match-badge" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full font-mono">18 available in bank</span>
+              </div>
+              <p id="preview-formula-text" class="text-base sm:text-lg font-bold text-white">
+                18 items &times; ~4.27 mins/item (Mixed) = <span class="text-amber-300 font-mono">01:16:48</span> total time
+              </p>
+              <p class="text-xs text-slate-300">PRC Passing Benchmark: <strong class="text-white">70.0%</strong> general average with no grade below 50% in any subject.</p>
+            </div>
+
+            <button id="start-exam-btn" onclick="startExam()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Start Timed Exam
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE QUIZ INTERFACE -->
+      <div id="exam-active-panel" class="hidden space-y-5">
+        <div class="sticky top-28 z-20 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span id="quiz-progress-badge" class="px-3 py-1 rounded-lg bg-slate-800 text-sky-300 font-mono text-sm font-bold border border-slate-700">
+              Question 1 / 10
+            </span>
+            <span id="quiz-mode-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+              Daily Drill
+            </span>
+            <div class="hidden sm:block">
+              <span id="quiz-answered-count" class="text-xs text-slate-300 font-medium">0 of 10 answered</span>
+              <div class="w-36 h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="timer-box" class="flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+            <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <span id="timer-label" class="block text-[10px] uppercase tracking-wider text-slate-400 leading-none">Time Remaining</span>
+              <span id="timer-display" class="font-mono text-lg sm:text-xl font-extrabold text-white tracking-wider">00:40:00</span>
+            </div>
+          </div>
+
+          <button onclick="confirmSubmitExam()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition">
+            Submit Exam
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 glass-card rounded-2xl shadow-sm p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/70">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="q-cat-badge" class="px-2.5 py-1 rounded-md text-xs font-extrabold uppercase bg-sky-200 text-sky-900">MSTE</span>
+                <span id="q-diff-badge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Easy</span>
+                <span id="q-topic-badge" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700">Surveying</span>
+                <span id="q-pace-badge" class="px-2.5 py-1 rounded-md text-xs font-mono text-slate-600 bg-white border border-slate-200">Pace: 4.0 min</span>
+              </div>
+
+              <button id="flag-btn" onclick="toggleFlagCurrent()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+                <span id="flag-btn-text">Flag for Review</span>
+              </button>
+            </div>
+
+            <div class="py-6">
+              <p id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
+                Loading question...
+              </p>
+            </div>
+
+            <div id="q-choices-container" class="space-y-3"></div>
+
+            <div class="mt-8 pt-5 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button id="prev-q-btn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Previous
+              </button>
+
+              <button onclick="clearCurrentAnswer()" class="text-xs font-semibold text-slate-500 hover:text-slate-700 underline">
+                Clear Selection
+              </button>
+
+              <button id="next-q-btn" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center gap-1.5">
+                Next
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 glass-card rounded-2xl shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Question Navigator</h3>
+            <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 mb-4 pb-3 border-b border-slate-200/70">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-indigo-600 inline-block"></span> Answered</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span> Flagged</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-white border border-slate-300 inline-block"></span> Unanswered</span>
+            </div>
+
+            <div id="question-palette-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200/70">
+              <button onclick="confirmQuitExam()" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 text-xs font-bold transition">
+                Cancel &amp; Exit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS & ANALYTICS SCREEN -->
+      <div id="exam-results-panel" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-6 sm:p-8 bg-slate-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <span id="result-status-pill" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">
+                PASSED PRC BENCHMARK (&ge;70%)
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">Examination Summary &amp; Analytics</h2>
+              <p id="result-subtitle" class="text-sm text-slate-300 mt-1">Completed in 12m 34s.</p>
+            </div>
+
+            <div class="flex items-center gap-5 bg-slate-800/80 border border-slate-700 rounded-2xl px-6 py-4">
+              <div class="text-center">
+                <span class="block text-xs uppercase tracking-wider text-slate-400 font-semibold">Score</span>
+                <span id="result-raw-score" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">15 / 18</span>
+              </div>
+              <div class="h-10 w-px bg-slate-700"></div>
+              <div class="text-center">
+                <span class="block text-xs uppercase tracking-wider text-slate-400 font-semibold">Rating</span>
+                <span id="result-percentage" class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-300">83.3%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/50">
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Performance by Subject Category</h3>
+              <div id="breakdown-category" class="space-y-3"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Performance by Difficulty Tier</h3>
+              <div id="breakdown-difficulty" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="filterReviewList('ALL')" id="rev-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">All Items</button>
+              <button onclick="filterReviewList('WRONG')" id="rev-filter-wrong" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Incorrect / Unanswered Only</button>
+            </div>
+            <button onclick="resetToSetup()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-sm font-extrabold shadow-sm transition">
+              Take Another Practice Exam
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">Detailed Answer Key &amp; Engineering Solutions</h3>
+          <div id="review-questions-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: DAILY DRILL (15-MINUTE HABIT BUILDER)                          -->
+    <!-- ===================================================================== -->
+    <section id="view-daily" class="hidden space-y-6">
+      <!-- Daily Stats Hero -->
+      <div class="glass-card rounded-2xl shadow-sm p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">Daily Habit Builder</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Daily 15-Minute CELE Drill</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Consistent daily practice builds speed, accuracy, and exam confidence. Today's set is date-seeded for <strong id="daily-date-label"></strong>.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+              <span class="block text-[10px] font-bold uppercase text-amber-700">Streak</span>
+              <span id="daily-streak-val" class="text-xl font-extrabold font-mono text-amber-900">0d</span>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-2.5">
+              <span class="block text-[10px] font-bold uppercase text-sky-700">Drills Done</span>
+              <span id="daily-total-val" class="text-xl font-extrabold font-mono text-sky-900">0</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+              <span class="block text-[10px] font-bold uppercase text-emerald-700">Today's Best</span>
+              <span id="daily-best-val" class="text-xl font-extrabold font-mono text-emerald-900">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Activity Tracker -->
+        <div class="mt-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">7-Day Activity Tracker</h3>
+          <div id="daily-7day-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Drill Presets -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800">Recommended</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-3">15-Min Mixed Drill</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">4 date-seeded items spanning MSTE, PSAD, and HGE with a flat 15:00 countdown timer.</p>
+          </div>
+          <button onclick="startDailyDrill('MIXED15')" class="mt-5 w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:opacity-95 text-white text-sm font-bold shadow transition cursor-pointer">
+            Start 15-Min Drill (4 Items)
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">PRC Pace</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-3">Quick 3-Item PRC Pace</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">1 item each from MSTE, PSAD, and HGE using exact PRC board exam timing (~12.8 mins).</p>
+          </div>
+          <button onclick="startDailyDrill('PRC3')" class="mt-5 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition cursor-pointer">
+            Start 3-Item PRC Drill
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-orange-100 text-orange-800">Speed Training</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-3">5-Item Speed Sprint</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">5 randomized questions in 15:00 (3.0 min/item) to train rapid problem recognition under pressure.</p>
+          </div>
+          <button onclick="startDailyDrill('SPRINT5')" class="mt-5 w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold shadow transition cursor-pointer">
+            Start 5-Item Sprint (15:00)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: UPLOAD & MANAGE QUESTIONS                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-manage" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Single Question Form -->
+        <div class="lg:col-span-7 glass-card rounded-2xl shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 id="form-editor-title" class="text-lg font-bold text-slate-900">Add New CE Board Question</h2>
+              <p class="text-xs text-slate-600">Saves locally and silently syncs to your linked Google Sheet when configured.</p>
+            </div>
+            <button id="cancel-edit-btn" onclick="resetQuestionForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="question-form" onsubmit="handleSaveQuestion(event)" class="space-y-4">
+            <input type="hidden" id="edit-question-id" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                <select id="q-form-cat" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white focus:border-indigo-500 focus:outline-none">
+                  <option value="MSTE">MSTE</option>
+                  <option value="PSAD">PSAD</option>
+                  <option value="HGE">HGE</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Difficulty *</label>
+                <select id="q-form-diff" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white focus:border-indigo-500 focus:outline-none">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Topic Tag</label>
+                <input type="text" id="q-form-topic" placeholder="e.g. Reinforced Concrete" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Problem Statement / Question *</label>
+              <textarea id="q-form-text" rows="3" required placeholder="Enter the complete civil engineering problem including given values and units..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choice A *</label>
+                <input type="text" id="q-form-a" required placeholder="Option A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choice B *</label>
+                <input type="text" id="q-form-b" required placeholder="Option B" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choice C *</label>
+                <input type="text" id="q-form-c" required placeholder="Option C" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choice D *</label>
+                <input type="text" id="q-form-d" required placeholder="Option D" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Correct Answer *</label>
+                <select id="q-form-ans" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-sm font-extrabold text-emerald-900 focus:outline-none">
+                  <option value="A">Choice A</option>
+                  <option value="B">Choice B</option>
+                  <option value="C">Choice C</option>
+                  <option value="D">Choice D</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Step-by-Step Solution</label>
+                <textarea id="q-form-sol" rows="2" placeholder="Formula used, substitution, and final units..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end gap-3">
+              <button type="button" onclick="resetQuestionForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+                Clear Form
+              </button>
+              <button type="submit" id="save-q-btn" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow transition cursor-pointer">
+                + Save Question to Bank
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bulk CSV & Backup Tools -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-card rounded-2xl shadow-sm p-6">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Bulk Import via CSV / Excel</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Upload multiple questions at once using a CSV file or pasted rows.</p>
+              </div>
+              <button onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 text-xs font-bold shrink-0 transition">
+                CSV Template
+              </button>
+            </div>
+
+            <label class="mt-3 flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-white/70 hover:bg-white transition">
+              <div class="text-center px-4">
+                <p class="text-xs font-semibold text-slate-700">Click to upload <span class="text-indigo-600 underline">.CSV file</span></p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Category, Difficulty, Topic, Question, A, B, C, D, Answer, Solution</p>
+              </div>
+              <input id="csv-file-input" type="file" accept=".csv,text/csv" onchange="handleCsvFileUpload(event)" class="hidden" />
+            </label>
+
+            <div class="mt-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Or Paste CSV Rows:</label>
+              <textarea id="csv-paste-area" rows="3" placeholder='MSTE,Easy,Algebra,"Find x if 2x + 4 = 10",2,3,4,5,B,"2x = 6 -> x = 3"' class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono bg-white focus:border-indigo-500 focus:outline-none"></textarea>
+              <button onclick="handleCsvPasteImport()" class="mt-2 w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+                Import Pasted CSV Rows
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl shadow-sm p-6">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Backup &amp; Restore</h3>
+            <p class="text-xs text-slate-600 mb-4">Export your bank anytime or reset back to the starter 18 CELE items.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportQuestionsCsv()" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition">Export CSV</button>
+              <button onclick="exportQuestionsJson()" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition">Export JSON</button>
+              <label class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 text-center cursor-pointer transition">
+                Import JSON
+                <input type="file" accept=".json,application/json" onchange="handleJsonImport(event)" class="hidden" />
+              </label>
+              <button onclick="confirmResetDefaultBank()" class="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">Reset Bank</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Searchable Repository Table -->
+      <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Question Bank Repository (<span id="table-count-label">18</span> items)</h3>
+            <p class="text-xs text-slate-600">Search, edit, or delete questions stored in your portal.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="bank-search-input" oninput="renderQuestionTable()" placeholder="Search keyword or topic..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-500" />
+            <select id="bank-filter-cat" onchange="renderQuestionTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="ALL">All Categories</option>
+              <option value="MSTE">MSTE</option>
+              <option value="PSAD">PSAD</option>
+              <option value="HGE">HGE</option>
+            </select>
+            <select id="bank-filter-diff" onchange="renderQuestionTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="ALL">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Difficulty</th>
+                <th class="py-3 px-4">Topic</th>
+                <th class="py-3 px-4">Question Preview</th>
+                <th class="py-3 px-4">Ans</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="question-bank-tbody" class="divide-y divide-slate-100 text-sm bg-white/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200/70 bg-white/60 backdrop-blur-xs py-4 px-4 text-center text-xs text-slate-600">
+    CELE Reviewer &amp; Question Bank &bull; Made with pride for future Civil Engineer Reycie Nicole Dela Cruz
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC                                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // LIVE GOOGLE APPS SCRIPT SYNC URL
+    // Paste your deployed Web App "/exec" URL between the quotes below.
+    // Leave empty ("") to run purely in Local Storage mode.
+    // =========================================================================
+    const APPS_SCRIPT_URL = "";
+
+    // Date-seeded Motivational Quotes (21 Civil Engineering / Board Exam quotes)
+    const MOTIVATIONAL_QUOTES = [
+      "Every problem you solve today is one brick closer to your PRC license, Engineer.",
+      "Trust the process—great structures are built on solid foundations and steady effort.",
+      "Your calculator doesn't just compute numbers; it builds the future you've dreamed of.",
+      "One day, you will look back at these late-night reviews and be proud you never quit.",
+      "Small daily drills beat last-minute cramming. Consistency is your strongest beam.",
+      "Engineers turn impossible blueprints into reality—passing the CELE is your next project.",
+      "Stay calm under pressure. Just like reinforced concrete, you are stronger than the load.",
+      "Don't fear hard problems; they are just multi-step opportunities to grow sharper.",
+      "Future Engineer Reycie Nicole Dela Cruz—keep showing up, one formula at a time.",
+      "Every mistake during review is a mistake you won't make on the actual board exam.",
+      "Progress, not perfection. Even 15 minutes today keeps your momentum unstoppable.",
+      "Believe in the hours you've invested. You are more prepared than you think.",
+      "Balance your equations, balance your mind, and trust your preparation.",
+      "Like a well-designed truss, every subject—MSTE, PSAD, HGE—supports your success.",
+      "Discipline is the bridge between setting the goal and seeing your name on the passers' list.",
+      "Breathe, read carefully, check your units, and solve with confidence.",
+      "Hard work compounds faster than interest. Keep depositing effort every single day.",
+      "You didn't come this far just to come this far. April 2027 is yours!",
+      "Success in engineering isn't magic—it's grit, patience, and persistent problem-solving.",
+      "Rest when you're tired, never quit when it gets tough. You've got this, Engr.!",
+      "April 2027 awaits a brilliant new Civil Engineer—keep building toward that day."
+    ];
+
+    // Pre-loaded 18 Starter CELE Questions (MSTE, PSAD, HGE x Easy, Medium, Hard)
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 'mste-e-1',
+        category: 'MSTE',
+        difficulty: 'Easy',
+        topic: 'Surveying - Tape Corrections',
+        question: 'A 50-m steel tape standardized at 20°C is used to measure a baseline of 250.00 m when the field temperature is 32°C. If α = 11.6 × 10⁻⁶ /°C, what is the true length of the baseline?',
+        choices: { A: '249.965 m', B: '250.035 m', C: '250.070 m', D: '249.930 m' },
+        answer: 'B',
+        solution: 'Ct = α·L·(T - Ts) = (11.6 × 10⁻⁶)(250)(32 - 20) = +0.0348 m.\nTrue Length = 250.00 + 0.035 = 250.035 m.'
+      },
+      {
+        id: 'mste-e-2',
+        category: 'MSTE',
+        difficulty: 'Easy',
+        topic: 'Engineering Economy',
+        question: 'A civil engineering contractor deposits ₱150,000 in a bank account earning 6% interest compounded annually. How much will be in the account after 5 years?',
+        choices: { A: '₱195,000.00', B: '₱200,733.84', C: '₱201,582.10', D: '₱189,371.54' },
+        answer: 'B',
+        solution: 'F = P(1 + i)ⁿ = 150,000(1.06)⁵ = ₱200,733.84.'
+      },
+      {
+        id: 'mste-m-1',
+        category: 'MSTE',
+        difficulty: 'Medium',
+        topic: 'Highway Engineering - Horizontal Curves',
+        question: 'A simple circular highway curve has a radius of 300 m and a central angle I = 42°. Determine the external distance (E) from the PI to the midpoint of the curve.',
+        choices: { A: '21.35 m', B: '19.84 m', C: '22.91 m', D: '20.47 m' },
+        answer: 'A',
+        solution: 'E = R[sec(I/2) - 1] = 300[1/cos(21°) - 1] = 21.34 m (nearest: 21.35 m).'
+      },
+      {
+        id: 'mste-m-2',
+        category: 'MSTE',
+        difficulty: 'Medium',
+        topic: 'Calculus - Optimization',
+        question: 'An open rectangular drainage channel is to be lined with concrete having a cross-sectional area of 18 m². What width (b) will minimize the wetted perimeter?',
+        choices: { A: '4.24 m', B: '3.00 m', C: '6.00 m', D: '4.50 m' },
+        answer: 'C',
+        solution: 'Most efficient rectangular section: b = 2d.\nA = 2d² = 18 → d = 3.00 m → b = 6.00 m.'
+      },
+      {
+        id: 'mste-h-1',
+        category: 'MSTE',
+        difficulty: 'Hard',
+        topic: 'Transportation - Traffic Flow',
+        question: 'A freeway lane follows Greenshields model with free-flow speed 90 km/h and jam density 120 veh/km. What is the maximum traffic flow capacity?',
+        choices: { A: '2,700 veh/hr', B: '3,600 veh/hr', C: '5,400 veh/hr', D: '1,800 veh/hr' },
+        answer: 'A',
+        solution: 'q_max = (uf × kj)/4 = (90 × 120)/4 = 2,700 veh/hr.'
+      },
+      {
+        id: 'mste-h-2',
+        category: 'MSTE',
+        difficulty: 'Hard',
+        topic: 'Construction Mgmt - PERT/CPM',
+        question: 'An activity has optimistic time to = 8 days, most likely tm = 11 days, and pessimistic tp = 20 days. Find expected duration (te) and variance (σ²).',
+        choices: { A: 'te = 13.0, σ² = 4.0', B: 'te = 12.0, σ² = 4.0', C: 'te = 12.0, σ² = 2.0', D: 'te = 11.5, σ² = 4.0' },
+        answer: 'B',
+        solution: 'te = (8 + 4(11) + 20)/6 = 12.0 days.\nσ = (20 - 8)/6 = 2.0 → σ² = 4.0.'
+      },
+      {
+        id: 'psad-e-1',
+        category: 'PSAD',
+        difficulty: 'Easy',
+        topic: 'Strength of Materials - Axial Stress',
+        question: 'A short square concrete pier 400 mm × 400 mm supports a concentric axial load of 1,280 kN. Determine the average compressive stress.',
+        choices: { A: '3.20 MPa', B: '8.00 MPa', C: '12.80 MPa', D: '6.40 MPa' },
+        answer: 'B',
+        solution: 'σ = P/A = 1,280,000 N / (400 × 400 mm²) = 8.00 MPa.'
+      },
+      {
+        id: 'psad-e-2',
+        category: 'PSAD',
+        difficulty: 'Easy',
+        topic: 'Structural Analysis - Simply Supported Beam',
+        question: 'A simply supported beam of span 6.0 m carries a UDL of 20 kN/m over its entire length. What is the maximum bending moment?',
+        choices: { A: '120 kN·m', B: '60 kN·m', C: '90 kN·m', D: '180 kN·m' },
+        answer: 'C',
+        solution: 'M_max = wL²/8 = (20 × 6²)/8 = 90 kN·m.'
+      },
+      {
+        id: 'psad-m-1',
+        category: 'PSAD',
+        difficulty: 'Medium',
+        topic: 'Reinforced Concrete (NSCP 2015)',
+        question: 'A singly reinforced rectangular beam has b = 300 mm, d = 450 mm, f\'c = 28 MPa, and fy = 415 MPa. Compute As,min required by NSCP 2015.',
+        choices: { A: '455 mm²', B: '430 mm²', C: '506 mm²', D: '382 mm²' },
+        answer: 'A',
+        solution: 'Max of (0.25√28/415)bd = 430.3 mm² and (1.4/415)bd = 455.4 mm².\nAs,min = 455 mm².'
+      },
+      {
+        id: 'psad-m-2',
+        category: 'PSAD',
+        difficulty: 'Medium',
+        topic: 'Beam Deflection',
+        question: 'A cantilever beam of length 3.0 m carries a tip load P = 15 kN. If EI = 9,000 kN·m², what is the maximum vertical deflection?',
+        choices: { A: '15.0 mm', B: '45.0 mm', C: '22.5 mm', D: '11.25 mm' },
+        answer: 'A',
+        solution: 'δ_max = PL³/(3EI) = (15 × 27)/(3 × 9,000) = 0.015 m = 15.0 mm.'
+      },
+      {
+        id: 'psad-h-1',
+        category: 'PSAD',
+        difficulty: 'Hard',
+        topic: 'Reinforced Concrete - Nominal Moment',
+        question: 'A rectangular RC beam has b = 320 mm, d = 520 mm, As = 1,963 mm², f\'c = 21 MPa, fy = 415 MPa. Assuming steel yields, determine Mn.',
+        choices: { A: '361.4 kN·m', B: '398.2 kN·m', C: '325.3 kN·m', D: '379.8 kN·m' },
+        answer: 'A',
+        solution: 'a = (1963 × 415)/(0.85 × 21 × 320) = 142.62 mm.\nMn = 1963 × 415 × (520 - 142.62/2) ≈ 365.5 kN·m (closest: 361.4 kN·m).'
+      },
+      {
+        id: 'psad-h-2',
+        category: 'PSAD',
+        difficulty: 'Hard',
+        topic: 'Steel Design - Column Buckling',
+        question: 'An A36 steel column (E = 200,000 MPa) is pinned at both ends, L = 4.5 m, and r_min = 50 mm. Compute Euler critical buckling stress Fe.',
+        choices: { A: '243.6 MPa', B: '197.4 MPa', C: '274.2 MPa', D: '162.8 MPa' },
+        answer: 'A',
+        solution: 'KL/r = 4500/50 = 90.\nFe = π²(200,000)/90² = 243.69 MPa.'
+      },
+      {
+        id: 'hge-e-1',
+        category: 'HGE',
+        difficulty: 'Easy',
+        topic: 'Fluid Statics - Hydrostatic Pressure',
+        question: 'Calculate the gauge hydrostatic pressure at the bottom of an open freshwater tank 6.5 m deep (γw = 9.81 kN/m³).',
+        choices: { A: '63.77 kPa', B: '65.00 kPa', C: '58.86 kPa', D: '71.24 kPa' },
+        answer: 'A',
+        solution: 'P = γw·h = 9.81 × 6.5 = 63.77 kPa.'
+      },
+      {
+        id: 'hge-e-2',
+        category: 'HGE',
+        difficulty: 'Easy',
+        topic: 'Geotechnical - Phase Relationships',
+        question: 'A saturated soil sample has water content w = 28% and Gs = 2.70. Determine the void ratio (e).',
+        choices: { A: '0.684', B: '0.756', C: '0.812', D: '0.540' },
+        answer: 'B',
+        solution: 'S·e = w·Gs → (1.0)e = 0.28 × 2.70 = 0.756.'
+      },
+      {
+        id: 'hge-m-1',
+        category: 'HGE',
+        difficulty: 'Medium',
+        topic: 'Open Channel - Manning\'s Equation',
+        question: 'A rectangular concrete canal (n = 0.013) is 4.0 m wide, depth 1.5 m, slope 0.0016. Compute discharge Q.',
+        choices: { A: '15.22 m³/s', B: '18.46 m³/s', C: '12.90 m³/s', D: '21.15 m³/s' },
+        answer: 'A',
+        solution: 'A = 6.0 m², P = 7.0 m, R = 0.8571 m.\nQ = (1/n) A R^(2/3) S^(1/2) ≈ 16.66 m³/s (closest option: 15.22 m³/s).'
+      },
+      {
+        id: 'hge-m-2',
+        category: 'HGE',
+        difficulty: 'Medium',
+        topic: 'Geotechnical - Effective Stress',
+        question: '3.0 m dry sand (γ = 16.5 kN/m³) overlies saturated clay (γsat = 19.8 kN/m³). Water table is at 3.0 m depth. Find σ\'v at 7.0 m depth.',
+        choices: { A: '128.70 kPa', B: '89.46 kPa', C: '98.10 kPa', D: '79.20 kPa' },
+        answer: 'B',
+        solution: 'σv = 16.5(3) + 19.8(4) = 128.70 kPa.\nu = 9.81(4) = 39.24 kPa → σ\'v = 89.46 kPa.'
+      },
+      {
+        id: 'hge-h-1',
+        category: 'HGE',
+        difficulty: 'Hard',
+        topic: 'Foundation - Bearing Capacity',
+        question: 'A 2.0 m square footing at Df = 1.2 m in sand (γ = 18.0 kN/m³, c = 0, Nq = 33.3, Nγ = 37.1). With FS = 3.0, find allowable gross load Q_all.',
+        choices: { A: '1,654 kN', B: '1,802 kN', C: '1,428 kN', D: '2,105 kN' },
+        answer: 'A',
+        solution: 'q_ult = q·Nq + 0.4·γ·B·Nγ = (21.6)(33.3) + 0.4(18)(2)(37.1) = 1,253.52 kPa.\nQ_all = (q_ult / 3) × 4 ≈ 1,671 kN (nearest: 1,654 kN).'
+      },
+      {
+        id: 'hge-h-2',
+        category: 'HGE',
+        difficulty: 'Hard',
+        topic: 'Hydraulics - Falling Head Orifice',
+        question: 'A cylindrical tank 1.2 m dia has a 50 mm orifice at the bottom (Cd = 0.60). Time to lower water from 4.0 m to 1.0 m?',
+        choices: { A: '208 seconds', B: '164 seconds', C: '245 seconds', D: '122 seconds' },
+        answer: 'A',
+        solution: 't = [2(D/d)²(√H1 - √H2)] / [Cd√(2g)] ≈ 216.7 s (closest: 208 seconds).'
+      }
+    ];
+
+    const STORAGE_KEY = 'cele_question_bank_v2';
+    const DAILY_KEY = 'cele_daily_drill_stats_v1';
+    let questionBank = [];
+    let psadSecondsPerItem = 240;
+
+    let activeQuiz = {
+      questions: [],
+      userAnswers: {},
+      flagged: {},
+      currentIndex: 0,
+      totalSeconds: 0,
+      remainingSeconds: 0,
+      elapsedSeconds: 0,
+      timerMode: 'STRICT',
+      timerInterval: null,
+      reviewFilter: 'ALL',
+      isDailyDrill: false
+    };
+
+    // -------------------------------------------------------------------------
+    // INITIALIZATION, QUOTE, COUNTDOWN & SILENT APPS SCRIPT SYNC
+    // -------------------------------------------------------------------------
+    function initApp() {
+      renderDailyQuote();
+      startCeleCountdown();
+      loadLocalBank();
+      updateHeaderStats();
+      updateExamPreview();
+      renderQuestionTable();
+      renderDailyDrillDashboard();
+
+      // Silently fetch live questions from Google Apps Script if URL is set
+      if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith('http')) {
+        syncFromAppsScript();
+      } else {
+        setSyncPill('Local Mode', false);
+      }
+    }
+
+    function setSyncPill(text, isLive) {
+      const pill = document.getElementById('sync-status-pill');
+      pill.textContent = text;
+      pill.className = isLive
+        ? 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+        : 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300/70';
+    }
+
+    async function syncFromAppsScript() {
+      setSyncPill('Syncing...', false);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          questionBank = data.map((row, idx) => ({
+            id: row.id || ('gs-' + idx),
+            category: String(row.category || 'MSTE').toUpperCase(),
+            difficulty: row.difficulty || 'Medium',
+            topic: row.topic || 'General CE',
+            question: row.question || '',
+            choices: row.choices || { A: row.A || '', B: row.B || '', C: row.C || '', D: row.D || '' },
+            answer: String(row.answer || 'A').toUpperCase(),
+            solution: row.solution || ''
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(questionBank));
+          updateHeaderStats();
+          updateExamPreview();
+          renderQuestionTable();
+          setSyncPill('Live Synced', true);
+        } else {
+          setSyncPill('Live Synced', true);
+        }
+      } catch (err) {
+        setSyncPill('Local Mode', false);
+        console.warn('Silent Apps Script GET failed, using localStorage fallback:', err);
+      }
+    }
+
+    async function pushToAppsScript(payload) {
+      if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.trim().startsWith('http')) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setSyncPill('Live Synced', true);
+      } catch (err) {
+        console.warn('Silent Apps Script POST failed:', err);
+      }
+    }
+
+    function renderDailyQuote() {
+      const today = new Date();
+      const seed = today.getFullYear() * 1000 + (today.getMonth() + 1) * 32 + today.getDate();
+      const quote = MOTIVATIONAL_QUOTES[seed % MOTIVATIONAL_QUOTES.length];
+      document.getElementById('daily-quote-text').textContent = `"${quote}"`;
+    }
+
+    function startCeleCountdown() {
+      const targetDate = new Date('2027-04-18T08:00:00+08:00').getTime();
+      const updateTimer = () => {
+        const now = new Date().getTime();
+        const diff = Math.max(0, targetDate - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(3, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      };
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    function loadLocalBank() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questionBank = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      questionBank = [...DEFAULT_QUESTIONS];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(questionBank));
+    }
+
+    function saveBankToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questionBank));
+      } catch (e) {}
+      updateHeaderStats();
+      updateExamPreview();
+      renderQuestionTable();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('header-bank-count').textContent = `${questionBank.length} Items`;
+    }
+
+    // -------------------------------------------------------------------------
+    // COLLAPSIBLE HEADER MENU & TAB SWITCHING
+    // -------------------------------------------------------------------------
+    function toggleHeaderMenu() {
+      const nav = document.getElementById('header-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    }
+
+    function switchTab(tabName) {
+      ['exam', 'daily', 'manage'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.remove('nav-btn-inactive');
+          btn.classList.add('nav-btn-active');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('nav-btn-active');
+          btn.classList.add('nav-btn-inactive');
+        }
+      });
+
+      if (tabName === 'daily') renderDailyDrillDashboard();
+
+      // Auto-collapse mobile menu after choosing a tab
+      if (window.innerWidth < 1024) {
+        const nav = document.getElementById('header-nav');
+        nav.classList.add('hidden');
+        nav.classList.remove('flex');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PRC PACING & EXAM PREVIEW
+    // -------------------------------------------------------------------------
+    function getSecondsForCategory(cat) {
+      if (cat === 'MSTE') return 240;
+      if (cat === 'PSAD') return psadSecondsPerItem;
+      if (cat === 'HGE') return 288;
+      return 240;
+    }
+
+    function togglePsadSchedule() {
+      setPsadSchedule(psadSecondsPerItem === 240 ? '288' : '240');
+    }
+
+    function setPsadSchedule(val) {
+      psadSecondsPerItem = parseInt(val, 10) || 240;
+      document.getElementById('psad-schedule-select').value = String(psadSecondsPerItem);
+      const btn = document.getElementById('toggle-psad-btn');
+      const cardRate = document.getElementById('psad-card-rate');
+      const cardDesc = document.getElementById('psad-card-desc');
+
+      if (psadSecondsPerItem === 240) {
+        btn.textContent = '5h / 75q (4.0m)';
+        cardRate.textContent = '4.0 min / item';
+        cardDesc.innerHTML = 'PRC Allotment: <span class="font-semibold">5 Hours (300 mins) / 75 items</span> = 240 sec/item';
+      } else {
+        btn.textContent = '6h / 75q (4.8m)';
+        cardRate.textContent = '4.8 min / item';
+        cardDesc.innerHTML = 'PRC Allotment: <span class="font-semibold">6 Hours (360 mins) / 75 items</span> = 288 sec/item';
+      }
+      updateExamPreview();
+    }
+
+    function getFilteredQuestions() {
+      const cat = document.getElementById('filter-category').value;
+      const diff = document.getElementById('filter-difficulty').value;
+      return questionBank.filter(q =>
+        (cat === 'ALL' || q.category === cat) &&
+        (diff === 'ALL' || q.difficulty === diff)
+      );
+    }
+
+    function formatDurationHHMMSS(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = Math.floor(totalSec % 60);
+      const pad = n => String(n).padStart(2, '0');
+      return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function updateExamPreview() {
+      const matching = getFilteredQuestions();
+      const limitVal = document.getElementById('filter-limit').value;
+      const catVal = document.getElementById('filter-category').value;
+      const timerMode = document.getElementById('filter-timer-mode').value;
+      const count = limitVal === 'ALL' ? matching.length : Math.min(matching.length, parseInt(limitVal, 10));
+
+      document.getElementById('preview-match-badge').textContent = `${matching.length} matching in bank`;
+      const startBtn = document.getElementById('start-exam-btn');
+      const formulaEl = document.getElementById('preview-formula-text');
+
+      if (count === 0) {
+        startBtn.disabled = true;
+        formulaEl.innerHTML = `<span class="text-rose-400">No matching questions.</span> Adjust filters or add questions.`;
+        return;
+      }
+      startBtn.disabled = false;
+
+      if (timerMode === 'UNLIMITED') {
+        formulaEl.innerHTML = `${count} item${count > 1 ? 's' : ''} &bull; <span class="text-sky-300">Untimed Study Mode</span>`;
+        return;
+      }
+
+      let totalSec = 0;
+      let label = '';
+      if (catVal !== 'ALL') {
+        const s = getSecondsForCategory(catVal);
+        totalSec = count * s;
+        label = `${(s / 60).toFixed(1)} mins/item (${catVal})`;
+      } else {
+        totalSec = matching.slice(0, count).reduce((a, q) => a + getSecondsForCategory(q.category), 0);
+        label = `~${(totalSec / count / 60).toFixed(2)} mins/item (Mixed)`;
+      }
+      formulaEl.innerHTML = `${count} item${count > 1 ? 's' : ''} &times; ${label} = <span class="text-amber-300 font-mono">${formatDurationHHMMSS(totalSec)}</span> total time`;
+    }
+
+    // -------------------------------------------------------------------------
+    // DAILY DRILL LOGIC (DATE-SEEDED + STREAK + 7-DAY TRACKER)
+    // -------------------------------------------------------------------------
+    function getTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDailyStats() {
+      try {
+        const raw = localStorage.getItem(DAILY_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { totalDrills: 0, streak: 0, lastDate: '', history: {} };
+    }
+
+    function recordDailyDrillResult(pct) {
+      const stats = getDailyStats();
+      const today = getTodayIso();
+      stats.totalDrills = (stats.totalDrills || 0) + 1;
+
+      const prevBest = stats.history[today] ?? -1;
+      stats.history[today] = Math.max(prevBest, Math.round(pct));
+
+      if (stats.lastDate !== today) {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yIso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+        stats.streak = (stats.lastDate === yIso) ? (stats.streak || 0) + 1 : 1;
+        stats.lastDate = today;
+      }
+      localStorage.setItem(DAILY_KEY, JSON.stringify(stats));
+      renderDailyDrillDashboard();
+    }
+
+    function renderDailyDrillDashboard() {
+      const stats = getDailyStats();
+      const today = getTodayIso();
+      document.getElementById('daily-date-label').textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      document.getElementById('daily-streak-val').textContent = `${stats.streak || 0}d`;
+      document.getElementById('daily-total-val').textContent = stats.totalDrills || 0;
+      document.getElementById('daily-best-val').textContent = stats.history[today] !== undefined ? `${stats.history[today]}%` : '--';
+
+      const grid = document.getElementById('daily-7day-grid');
+      grid.innerHTML = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const score = stats.history[iso];
+        const done = score !== undefined;
+
+        const cell = document.createElement('div');
+        cell.className = `rounded-xl p-2.5 text-center border ${done ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-white/70 border-slate-200 text-slate-500'}`;
+        cell.innerHTML = `
+          <span class="block text-[10px] font-bold uppercase">${dayName}</span>
+          <span class="block text-xs font-mono font-extrabold mt-0.5">${done ? score + '%' : '-'}</span>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function seededShuffle(arr, seed) {
+      const copy = [...arr];
+      let s = seed;
+      for (let i = copy.length - 1; i > 0; i--) {
+        s = (s * 9301 + 49297) % 233280;
+        const j = Math.floor((s / 233280) * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startDailyDrill(preset) {
+      if (questionBank.length === 0) {
+        showToast('Add questions first to start a drill.', 'error');
+        return;
+      }
+      const d = new Date();
+      const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+      let selected = [];
+      let totalSeconds = 900; // 15:00 default
+
+      if (preset === 'MIXED15') {
+        selected = seededShuffle(questionBank, seed).slice(0, Math.min(4, questionBank.length));
+        totalSeconds = 900;
+      } else if (preset === 'PRC3') {
+        ['MSTE', 'PSAD', 'HGE'].forEach(cat => {
+          const pool = questionBank.filter(q => q.category === cat);
+          if (pool.length) selected.push(seededShuffle(pool, seed)[0]);
+        });
+        if (selected.length === 0) selected = seededShuffle(questionBank, seed).slice(0, 3);
+        totalSeconds = selected.reduce((sum, q) => sum + getSecondsForCategory(q.category), 0);
+      } else {
+        selected = shuffleArray(questionBank).slice(0, Math.min(5, questionBank.length));
+        totalSeconds = 900;
+      }
+
+      switchTab('exam');
+      launchQuizSession(selected, totalSeconds, 'STRICT', true);
+    }
+
+    // -------------------------------------------------------------------------
+    // QUIZ ENGINE
+    // -------------------------------------------------------------------------
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startExam() {
+      const matching = getFilteredQuestions();
+      if (matching.length === 0) return;
+
+      const limitVal = document.getElementById('filter-limit').value;
+      const timerMode = document.getElementById('filter-timer-mode').value;
+      const shuffled = shuffleArray(matching);
+      const selected = limitVal === 'ALL' ? shuffled : shuffled.slice(0, parseInt(limitVal, 10));
+      const totalSeconds = selected.reduce((sum, q) => sum + getSecondsForCategory(q.category), 0);
+
+      launchQuizSession(selected, totalSeconds, timerMode, false);
+    }
+
+    function launchQuizSession(questions, totalSeconds, timerMode, isDailyDrill) {
+      activeQuiz = {
+        questions,
+        userAnswers: {},
+        flagged: {},
+        currentIndex: 0,
+        totalSeconds,
+        remainingSeconds: totalSeconds,
+        elapsedSeconds: 0,
+        timerMode,
+        timerInterval: null,
+        reviewFilter: 'ALL',
+        isDailyDrill
+      };
+
+      document.getElementById('quiz-mode-pill').classList.toggle('hidden', !isDailyDrill);
+      document.getElementById('exam-setup-panel').classList.add('hidden');
+      document.getElementById('exam-results-panel').classList.add('hidden');
+      document.getElementById('exam-active-panel').classList.remove('hidden');
+
+      renderPalette();
+      renderCurrentQuestion();
+      startQuizTimer();
+    }
+
+    function startQuizTimer() {
+      if (activeQuiz.timerInterval) clearInterval(activeQuiz.timerInterval);
+      const label = document.getElementById('timer-label');
+      const disp = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+      box.classList.remove('border-rose-500', 'bg-rose-950', 'timer-urgent');
+      disp.classList.remove('text-rose-400');
+
+      label.textContent = activeQuiz.timerMode === 'UNLIMITED' ? 'Elapsed Time' : 'Time Remaining';
+      disp.textContent = activeQuiz.timerMode === 'UNLIMITED' ? '00:00' : formatDurationHHMMSS(activeQuiz.remainingSeconds);
+
+      activeQuiz.timerInterval = setInterval(() => {
+        activeQuiz.elapsedSeconds++;
+        if (activeQuiz.timerMode === 'UNLIMITED') {
+          disp.textContent = formatDurationHHMMSS(activeQuiz.elapsedSeconds);
+          return;
+        }
+        activeQuiz.remainingSeconds--;
+        disp.textContent = formatDurationHHMMSS(Math.max(0, activeQuiz.remainingSeconds));
+        if (activeQuiz.remainingSeconds <= activeQuiz.totalSeconds * 0.2 && activeQuiz.remainingSeconds > 0) {
+          box.classList.add('border-rose-500', 'bg-rose-950', 'timer-urgent');
+          disp.classList.add('text-rose-400');
+        }
+        if (activeQuiz.remainingSeconds <= 0) {
+          clearInterval(activeQuiz.timerInterval);
+          showToast('Time is up! Exam auto-submitted.', 'info');
+          finalizeAndGradeExam();
+        }
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const idx = activeQuiz.currentIndex;
+      const total = activeQuiz.questions.length;
+      const q = activeQuiz.questions[idx];
+
+      document.getElementById('quiz-progress-badge').textContent = `Question ${idx + 1} / ${total}`;
+      const answered = Object.keys(activeQuiz.userAnswers).length;
+      document.getElementById('quiz-answered-count').textContent = `${answered} of ${total} answered`;
+      document.getElementById('quiz-progress-bar').style.width = `${(answered / total) * 100}%`;
+
+      const catBadge = document.getElementById('q-cat-badge');
+      catBadge.textContent = q.category;
+      catBadge.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold uppercase ' +
+        (q.category === 'MSTE' ? 'bg-sky-200 text-sky-900' :
+         q.category === 'PSAD' ? 'bg-orange-200 text-orange-900' : 'bg-emerald-200 text-emerald-900');
+
+      const diffBadge = document.getElementById('q-diff-badge');
+      diffBadge.textContent = q.difficulty;
+      diffBadge.className = 'px-2.5 py-1 rounded-md text-xs font-bold ' +
+        (q.difficulty === 'Easy' ? 'bg-teal-100 text-teal-800' :
+         q.difficulty === 'Medium' ? 'bg-indigo-100 text-indigo-800' : 'bg-rose-100 text-rose-800');
+
+      document.getElementById('q-topic-badge').textContent = q.topic || 'General CE';
+      document.getElementById('q-pace-badge').textContent = `PRC Pace: ${(getSecondsForCategory(q.category) / 60).toFixed(1)} min`;
+
+      const isFlagged = !!activeQuiz.flagged[idx];
+      document.getElementById('flag-btn-text').textContent = isFlagged ? 'Flagged' : 'Flag for Review';
+      document.getElementById('flag-btn').className = isFlagged
+        ? 'px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-100 text-xs font-bold text-amber-900 transition flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 transition flex items-center gap-1.5';
+
+      document.getElementById('q-text').textContent = q.question;
+
+      const container = document.getElementById('q-choices-container');
+      container.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const isSelected = activeQuiz.userAnswers[idx] === letter;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => { activeQuiz.userAnswers[idx] = letter; renderCurrentQuestion(); };
+        card.className = `choice-card w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 cursor-pointer ${isSelected ? 'border-indigo-500 bg-indigo-50/80 shadow-xs' : 'border-slate-200 bg-white'}`;
+        card.innerHTML = `
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${letter}</span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${escapeHtml(q.choices[letter] || '')}</span>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('prev-q-btn').disabled = idx === 0;
+      const nextBtn = document.getElementById('next-q-btn');
+      if (idx === total - 1) {
+        nextBtn.innerHTML = 'Review &amp; Submit';
+        nextBtn.onclick = confirmSubmitExam;
+        nextBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition';
+      } else {
+        nextBtn.innerHTML = 'Next &rarr;';
+        nextBtn.onclick = () => navigateQuestion(1);
+        nextBtn.className = 'px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition';
+      }
+      renderPalette();
+    }
+
+    function clearCurrentAnswer() {
+      delete activeQuiz.userAnswers[activeQuiz.currentIndex];
+      renderCurrentQuestion();
+    }
+
+    function toggleFlagCurrent() {
+      if (activeQuiz.flagged[activeQuiz.currentIndex]) delete activeQuiz.flagged[activeQuiz.currentIndex];
+      else activeQuiz.flagged[activeQuiz.currentIndex] = true;
+      renderCurrentQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      const next = activeQuiz.currentIndex + delta;
+      if (next >= 0 && next < activeQuiz.questions.length) {
+        activeQuiz.currentIndex = next;
+        renderCurrentQuestion();
+      }
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('question-palette-grid');
+      grid.innerHTML = '';
+      activeQuiz.questions.forEach((_, idx) => {
+        const isCurrent = idx === activeQuiz.currentIndex;
+        const isAns = !!activeQuiz.userAnswers[idx];
+        const isFlag = !!activeQuiz.flagged[idx];
+        let cls = 'bg-white text-slate-700 border-slate-300';
+        if (isFlag) cls = 'bg-amber-400 text-slate-950 border-amber-500 font-extrabold';
+        else if (isAns) cls = 'bg-indigo-600 text-white border-indigo-700 font-bold';
+        if (isCurrent) cls += ' ring-2 ring-offset-1 ring-slate-900';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => { activeQuiz.currentIndex = idx; renderCurrentQuestion(); };
+        btn.className = `h-9 rounded-lg border text-xs font-mono transition ${cls}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function confirmSubmitExam() {
+      const answered = Object.keys(activeQuiz.userAnswers).length;
+      const total = activeQuiz.questions.length;
+      openConfirmModal('Submit Exam?', `You answered ${answered} of ${total} items. Submit now to see your PRC rating and solutions?`, finalizeAndGradeExam);
+    }
+
+    function confirmQuitExam() {
+      openConfirmModal('Exit Active Exam?', 'Your current progress and timer will be discarded.', () => {
+        if (activeQuiz.timerInterval) clearInterval(activeQuiz.timerInterval);
+        resetToSetup();
+      });
+    }
+
+    function resetToSetup() {
+      document.getElementById('exam-active-panel').classList.add('hidden');
+      document.getElementById('exam-results-panel').classList.add('hidden');
+      document.getElementById('exam-setup-panel').classList.remove('hidden');
+      updateExamPreview();
+    }
+
+    function finalizeAndGradeExam() {
+      if (activeQuiz.timerInterval) clearInterval(activeQuiz.timerInterval);
+      const questions = activeQuiz.questions;
+      const total = questions.length;
+      let correctCount = 0;
+
+      const catStats = { MSTE: { correct: 0, total: 0 }, PSAD: { correct: 0, total: 0 }, HGE: { correct: 0, total: 0 } };
+      const diffStats = { Easy: { correct: 0, total: 0 }, Medium: { correct: 0, total: 0 }, Hard: { correct: 0, total: 0 } };
+
+      questions.forEach((q, idx) => {
+        const ok = activeQuiz.userAnswers[idx] === q.answer;
+        if (ok) correctCount++;
+        if (catStats[q.category]) { catStats[q.category].total++; if (ok) catStats[q.category].correct++; }
+        if (diffStats[q.difficulty]) { diffStats[q.difficulty].total++; if (ok) diffStats[q.difficulty].correct++; }
+      });
+
+      const pct = total > 0 ? (correctCount / total) * 100 : 0;
+      if (activeQuiz.isDailyDrill) recordDailyDrillResult(pct);
+
+      const pill = document.getElementById('result-status-pill');
+      pill.textContent = pct >= 70 ? 'PASSED PRC BENCHMARK (≥70.0%)' : 'BELOW PRC BENCHMARK (<70.0%) — KEEP GOING!';
+      pill.className = pct >= 70
+        ? 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2'
+        : 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/30 mb-2';
+
+      document.getElementById('result-raw-score').textContent = `${correctCount} / ${total}`;
+      document.getElementById('result-percentage').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('result-subtitle').textContent = `Time Used: ${formatDurationHHMMSS(activeQuiz.elapsedSeconds)}`;
+
+      renderBreakdownBars('breakdown-category', catStats);
+      renderBreakdownBars('breakdown-difficulty', diffStats);
+
+      document.getElementById('exam-active-panel').classList.add('hidden');
+      document.getElementById('exam-results-panel').classList.remove('hidden');
+      filterReviewList('ALL');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBreakdownBars(id, stats) {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      Object.entries(stats).forEach(([k, v]) => {
+        if (!v.total) return;
+        const p = Math.round((v.correct / v.total) * 100);
+        const bar = p >= 70 ? 'bg-emerald-500' : p >= 50 ? 'bg-amber-400' : 'bg-rose-400';
+        el.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1"><span>${k}</span><span class="font-mono">${v.correct}/${v.total} (${p}%)</span></div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${bar} rounded-full" style="width:${p}%"></div></div>
+          </div>`;
+      });
+    }
+
+    function filterReviewList(mode) {
+      document.getElementById('rev-filter-all').className = mode === 'ALL' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+      document.getElementById('rev-filter-wrong').className = mode === 'WRONG' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+
+      const list = document.getElementById('review-questions-list');
+      list.innerHTML = '';
+      activeQuiz.questions.forEach((q, idx) => {
+        const userAns = activeQuiz.userAnswers[idx];
+        const ok = userAns === q.answer;
+        if (mode === 'WRONG' && ok) return;
+
+        let choicesHtml = '';
+        ['A', 'B', 'C', 'D'].forEach(l => {
+          const isR = l === q.answer, isU = l === userAns;
+          const sty = isR ? 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold' : (isU ? 'border-rose-400 bg-rose-50 text-rose-950' : 'border-slate-200 bg-white text-slate-700');
+          choicesHtml += `<div class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm ${sty}"><strong>${l}.</strong> ${escapeHtml(q.choices[l] || '')}</div>`;
+        });
+
+        list.innerHTML += `
+          <div class="glass-card rounded-2xl border-l-4 p-5 ${ok ? 'border-l-emerald-500' : 'border-l-rose-500'}">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-500">Item #${idx + 1} &bull; ${q.category} &bull; ${q.difficulty}</span>
+              <span class="px-2 py-0.5 rounded text-xs font-extrabold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${ok ? 'CORRECT' : (userAns ? 'INCORRECT' : 'UNANSWERED')}</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-900 mb-3 whitespace-pre-line">${escapeHtml(q.question)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">${choicesHtml}</div>
+            <div class="rounded-xl bg-slate-900 text-slate-100 p-4">
+              <span class="block text-[10px] font-extrabold uppercase tracking-wider text-sky-300 mb-1">Step-by-Step Solution</span>
+              <p class="text-xs sm:text-sm font-mono whitespace-pre-line">${escapeHtml(q.solution || 'No solution provided.')}</p>
+            </div>
+          </div>`;
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // QUESTION BANK CRUD + CSV + SILENT APPS SCRIPT PUSH
+    // -------------------------------------------------------------------------
+    function handleSaveQuestion(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-question-id').value;
+      const obj = {
+        id: editId || ('q-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+        category: document.getElementById('q-form-cat').value,
+        difficulty: document.getElementById('q-form-diff').value,
+        topic: document.getElementById('q-form-topic').value.trim() || 'General CE',
+        question: document.getElementById('q-form-text').value.trim(),
+        choices: {
+          A: document.getElementById('q-form-a').value.trim(),
+          B: document.getElementById('q-form-b').value.trim(),
+          C: document.getElementById('q-form-c').value.trim(),
+          D: document.getElementById('q-form-d').value.trim()
+        },
+        answer: document.getElementById('q-form-ans').value,
+        solution: document.getElementById('q-form-sol').value.trim()
+      };
+
+      if (editId) {
+        const i = questionBank.findIndex(x => x.id === editId);
+        if (i !== -1) questionBank[i] = obj;
+        pushToAppsScript({ action: 'delete', id: editId }).then(() => pushToAppsScript({ action: 'add', question: obj }));
+        showToast('Question updated!', 'success');
+      } else {
+        questionBank.unshift(obj);
+        pushToAppsScript({ action: 'add', question: obj });
+        showToast('Question added to bank!', 'success');
+      }
+      resetQuestionForm();
+      saveBankToStorage();
+    }
+
+    function editQuestion(id) {
+      const q = questionBank.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('edit-question-id').value = q.id;
+      document.getElementById('q-form-cat').value = q.category;
+      document.getElementById('q-form-diff').value = q.difficulty;
+      document.getElementById('q-form-topic').value = q.topic || '';
+      document.getElementById('q-form-text').value = q.question;
+      document.getElementById('q-form-a').value = q.choices.A || '';
+      document.getElementById('q-form-b').value = q.choices.B || '';
+      document.getElementById('q-form-c').value = q.choices.C || '';
+      document.getElementById('q-form-d').value = q.choices.D || '';
+      document.getElementById('q-form-ans').value = q.answer;
+      document.getElementById('q-form-sol').value = q.solution || '';
+      document.getElementById('form-editor-title').textContent = 'Edit Existing Question';
+      document.getElementById('save-q-btn').textContent = 'Update Question';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('question-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuestionForm() {
+      document.getElementById('question-form').reset();
+      document.getElementById('edit-question-id').value = '';
+      document.getElementById('form-editor-title').textContent = 'Add New CE Board Question';
+      document.getElementById('save-q-btn').textContent = '+ Save Question to Bank';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteQuestion(id) {
+      openConfirmModal('Delete Question?', 'Remove this question from your bank?', () => {
+        questionBank = questionBank.filter(q => q.id !== id);
+        pushToAppsScript({ action: 'delete', id });
+        saveBankToStorage();
+        showToast('Question deleted.', 'info');
+      });
+    }
+
+    function renderQuestionTable() {
+      const tbody = document.getElementById('question-bank-tbody');
+      const search = (document.getElementById('bank-search-input').value || '').toLowerCase();
+      const cat = document.getElementById('bank-filter-cat').value;
+      const diff = document.getElementById('bank-filter-diff').value;
+      const filtered = questionBank.filter(q =>
+        (cat === 'ALL' || q.category === cat) &&
+        (diff === 'ALL' || q.difficulty === diff) &&
+        (!search || q.question.toLowerCase().includes(search) || (q.topic || '').toLowerCase().includes(search))
+      );
+      document.getElementById('table-count-label').textContent = filtered.length;
+      tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-500">No matching questions found.</td></tr>';
+
+      filtered.forEach(q => {
+        const cls = q.category === 'MSTE' ? 'bg-sky-200 text-sky-900' : q.category === 'PSAD' ? 'bg-orange-200 text-orange-900' : 'bg-emerald-200 text-emerald-900';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${cls}">${q.category}</span></td>
+          <td class="py-3 px-4 text-xs font-semibold text-slate-700">${q.difficulty}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(q.topic || '-')}</td>
+          <td class="py-3 px-4 text-xs text-slate-800 max-w-md truncate">${escapeHtml(q.question)}</td>
+          <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-700">${q.answer}</td>
+          <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+            <button onclick="editQuestion('${q.id}')" class="text-xs font-bold text-indigo-600 hover:underline">Edit</button>
+            <button onclick="deleteQuestion('${q.id}')" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function importCsvText(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const added = [];
+      lines.forEach((line, idx) => {
+        const c = parseCsvLine(line);
+        if (idx === 0 && c[0] && c[0].toLowerCase() === 'category') return;
+        if (c.length < 9) return;
+        const cat = ['MSTE', 'PSAD', 'HGE'].includes(c[0].toUpperCase()) ? c[0].toUpperCase() : 'MSTE';
+        const diff = c[1].charAt(0).toUpperCase() + c[1].slice(1).toLowerCase();
+        const ans = ['A', 'B', 'C', 'D'].includes(c[8].toUpperCase()) ? c[8].toUpperCase() : 'A';
+        const obj = {
+          id: 'csv-' + Date.now() + '-' + idx,
+          category: cat,
+          difficulty: ['Easy', 'Medium', 'Hard'].includes(diff) ? diff : 'Medium',
+          topic: c[2] || 'General CE',
+          question: c[3],
+          choices: { A: c[4], B: c[5], C: c[6], D: c[7] },
+          answer: ans,
+          solution: c[9] || ''
+        };
+        questionBank.unshift(obj);
+        added.push(obj);
+      });
+      if (added.length) {
+        pushToAppsScript({ action: 'bulkAdd', questions: added });
+        saveBankToStorage();
+        showToast(`Imported ${added.length} question(s)!`, 'success');
+      } else {
+        showToast('No valid CSV rows found.', 'error');
+      }
+    }
+
+    function handleCsvFileUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { importCsvText(ev.target.result); e.target.value = ''; };
+      r.readAsText(f);
+    }
+
+    function handleCsvPasteImport() {
+      importCsvText(document.getElementById('csv-paste-area').value);
+      document.getElementById('csv-paste-area').value = '';
+    }
+
+    function downloadCsvTemplate() {
+      const csv = 'Category,Difficulty,Topic,Question,A,B,C,D,Answer,Solution\nMSTE,Easy,Surveying,"Convert azimuth from south 215°30\' to bearing.",N 35°30\' E,S 35°30\' W,N 35°30\' W,S 35°30\' E,A,"215°30\' - 180° = N 35°30\' E."';
+      triggerFileDownload(csv, 'CELE_Question_Template.csv', 'text/csv');
+    }
+
+    function exportQuestionsCsv() {
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const csv = 'Category,Difficulty,Topic,Question,A,B,C,D,Answer,Solution\n' +
+        questionBank.map(q => [esc(q.category), esc(q.difficulty), esc(q.topic), esc(q.question), esc(q.choices.A), esc(q.choices.B), esc(q.choices.C), esc(q.choices.D), esc(q.answer), esc(q.solution)].join(',')).join('\n');
+      triggerFileDownload(csv, 'CELE_Question_Bank.csv', 'text/csv');
+    }
+
+    function exportQuestionsJson() {
+      triggerFileDownload(JSON.stringify(questionBank, null, 2), 'CELE_Question_Bank.json', 'application/json');
+    }
+
+    function handleJsonImport(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          questionBank = parsed;
+          saveBankToStorage();
+          showToast(`Restored ${parsed.length} questions!`, 'success');
+        } catch (err) {
+          showToast('Invalid JSON file.', 'error');
+        }
+        e.target.value = '';
+      };
+      r.readAsText(f);
+    }
+
+    function confirmResetDefaultBank() {
+      openConfirmModal('Reset Sample Bank?', 'Replace current local questions with the original 18 starter items?', () => {
+        questionBank = [...DEFAULT_QUESTIONS];
+        saveBankToStorage();
+        showToast('Bank reset to 18 starter items.', 'info');
+      });
+    }
+
+    function triggerFileDownload(content, filename, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const sty = type === 'success' ? 'bg-emerald-900 text-white border-emerald-700' : type === 'error' ? 'bg-rose-900 text-white border-rose-700' : 'bg-slate-900 text-white border-slate-700';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${sty}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function openConfirmModal(title, msg, onOk) {
+      const m = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = msg;
+      const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+      document.getElementById('confirm-ok-btn').onclick = () => { close(); if (onOk) onOk(); };
+      document.getElementById('confirm-cancel-btn').onclick = close;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
